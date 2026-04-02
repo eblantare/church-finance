@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="1" author="admin">
+        <!-- Eglises table -->
+        <createTable tableName="eglises">
+            <column name="id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="nom" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="telephone" type="VARCHAR(20)"/>
+            <column name="adresse" type="TEXT"/>
+            <column name="logo" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <!-- Users table with phone column -->
+        <createTable tableName="users">
+            <column name="id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(50)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="gender" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(100)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="eglise_id" type="VARCHAR(36)">
+                <constraints foreignKeyName="fk_user_eglise" references="eglises(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <!-- Categories table -->
+        <createTable tableName="categories">
+            <column name="id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="eglise_id" type="VARCHAR(36)">
+                <constraints foreignKeyName="fk_category_eglise" references="eglises(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <!-- Transactions table with created_at and updated_at columns -->
+        <createTable tableName="transactions">
+            <column name="id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="amount" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="category_id" type="VARCHAR(36)">
+                <constraints nullable="false" foreignKeyName="fk_transaction_category" references="categories(id)"/>
+            </column>
+            <column name="created_by" type="VARCHAR(36)">
+                <constraints foreignKeyName="fk_transaction_user" references="users(id)"/>
+            </column>
+            <column name="donor_name" type="VARCHAR(100)"/>
+            <column name="is_anonymous" type="BOOLEAN" defaultValue="false"/>
+            <column name="eglise_id" type="VARCHAR(36)">
+                <constraints foreignKeyName="fk_transaction_eglise" references="eglises(id)"/>
+            </column>
+            <!-- Ajout des colonnes created_at et updated_at -->
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Campaigns table -->
+        <createTable tableName="campaigns">
+            <column name="id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="goal" type="DECIMAL(15,2)"/>
+            <column name="start_date" type="DATE"/>
+            <column name="end_date" type="DATE"/>
+            <column name="status" type="VARCHAR(20)"/>
+            <column name="eglise_id" type="VARCHAR(36)">
+                <constraints foreignKeyName="fk_campaign_eglise" references="eglises(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Insert default categories -->
+    <changeSet id="2" author="admin">
+        <insert tableName="categories">
+            <column name="id" value="cat_income_tithe"/>
+            <column name="name" value="Dîme"/>
+            <column name="type" value="INCOME"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" value="cat_income_offering"/>
+            <column name="name" value="Offrande"/>
+            <column name="type" value="INCOME"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" value="cat_income_donation"/>
+            <column name="name" value="Don"/>
+            <column name="type" value="INCOME"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" value="cat_income_other"/>
+            <column name="name" value="Autre (Revenu)"/>
+            <column name="type" value="INCOME"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" value="cat_expense_salary"/>
+            <column name="name" value="Salaires"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" value="cat_expense_utility"/>
+            <column name="name" value="Eau/Électricité"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" value="cat_expense_maintenance"/>
+            <column name="name" value="Entretien"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="id" value="cat_expense_other"/>
+            <column name="name" value="Autre (Dépense)"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="created_at" valueDate="now()"/>
+            <column name="updated_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
