@@ -45,4 +45,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
     List<Object[]> getSummaryByCategory(@Param("start") LocalDate start, 
                                         @Param("end") LocalDate end,
                                         @Param("egliseId") String egliseId);
+
+    List<Transaction> findByEgliseId(String egliseId);
 }

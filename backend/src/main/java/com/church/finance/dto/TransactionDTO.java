@@ -21,4 +21,5 @@ public class TransactionDTO {
     private Boolean isAnonymous;
     private String createdById;
     private String createdByName;
+    private String egliseId;
 }

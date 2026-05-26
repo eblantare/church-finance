@@ -18,24 +18,26 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // Vérifier si l'admin existe déjà
-        if (!userRepository.findByUsername("admin_sys").isPresent()) {
-            log.info("Création de l'utilisateur admin par défaut...");
+        // Vérifier si un SUPER_ADMIN existe déjà
+        if (userRepository.findByUsername("super_admin").isEmpty() &&
+            userRepository.findByUsername("admin_sys").isEmpty()) {
             
-            User admin = new User();
-            admin.setUsername("admin_sys");
-            admin.setFirstName("Admin");
-            admin.setLastName("System");
-            admin.setGender("MALE");
-            admin.setEmail("admin@church.com");
-            admin.setPhone("+22890000000");
-            admin.setPassword(passwordEncoder.encode("Admin@123"));
-            admin.setRole("ADMIN");
+            log.info("Création du compte SUPER_ADMIN par défaut...");
             
-            userRepository.save(admin);
-            log.info("Admin créé avec succès - username: admin_sys, password: Admin@123");
+            User superAdmin = new User();
+            superAdmin.setUsername("super_admin");
+            superAdmin.setFirstName("Super");
+            superAdmin.setLastName("Admin");
+            superAdmin.setGender("MALE");
+            superAdmin.setEmail("super_admin@church.com");
+            superAdmin.setPhone("0000000000");
+            superAdmin.setPassword(passwordEncoder.encode("admin123"));
+            superAdmin.setRole("SUPER_ADMIN");
+            
+            userRepository.save(superAdmin);
+            log.info("Compte SUPER_ADMIN créé avec succès. Nom d'utilisateur: super_admin, Mot de passe: admin123");
         } else {
-            log.info("L'utilisateur admin existe déjà, création ignorée");
+            log.info("Un compte SUPER_ADMIN existe déjà");
         }
     }
 }
